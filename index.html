@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohamed Mahmoud Abdalla — Unity Developer & Technical Artist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0c12;
+    --bg-panel: rgba(23,27,36,0.58);
+    --bg-panel-2: rgba(28,32,43,0.68);
+    --line: rgba(255,255,255,0.09);
+    --line-soft: rgba(255,255,255,0.06);
+    --text: #f3f5f8;
+    --muted: #a3aab8;
+    --muted-2: #767f90;
+    --cyan: #5ff0c9;
+    --orange: #ff8a4c;
+    --magenta: #ff5fa5;
+    --violet: #8b7bff;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+
+  ::selection{ background:var(--cyan); color:#06110d; }
+
+  a{ color:inherit; text-decoration:none; }
+
+  /* ---------- COLORFUL AMBIENT BACKGROUND ---------- */
+  .bg-blobs{
+    position:fixed; inset:0; z-index:-2; overflow:hidden; background:var(--bg);
+  }
+  .bg-blobs .blob{
+    position:absolute; border-radius:50%; filter:blur(120px); will-change:transform;
+  }
+  .blob-1{
+    width:60vw; height:60vw; max-width:760px; max-height:760px;
+    top:-18%; left:-14%;
+    background:radial-gradient(circle at 35% 35%, var(--cyan), transparent 68%);
+    opacity:.5;
+    animation: driftA 28s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .blob-2{
+    width:50vw; height:50vw; max-width:620px; max-height:620px;
+    top:6%; right:-16%;
+    background:radial-gradient(circle at 55% 45%, var(--magenta), transparent 68%);
+    opacity:.42;
+    animation: driftB 34s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .blob-3{
+    width:64vw; height:64vw; max-width:820px; max-height:820px;
+    bottom:-24%; left:6%;
+    background:radial-gradient(circle at 50% 50%, var(--orange), transparent 68%);
+    opacity:.4;
+    animation: driftC 26s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .blob-4{
+    width:44vw; height:44vw; max-width:560px; max-height:560px;
+    bottom:2%; right:2%;
+    background:radial-gradient(circle at 45% 55%, var(--violet), transparent 68%);
+    opacity:.4;
+    animation: driftA 32s ease-in-out infinite alternate-reverse;
+    will-change: transform;
+  }
+  .bg-blobs::after{
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse 90% 70% at 50% 0%, transparent 30%, rgba(10,12,18,0.55) 100%);
+  }
+  @keyframes driftA{
+    0%{ transform:translate(0,0) scale(1); }
+    100%{ transform:translate(6%, 8%) scale(1.12); }
+  }
+  @keyframes driftB{
+    0%{ transform:translate(0,0) scale(1); }
+    100%{ transform:translate(-8%, 6%) scale(1.08); }
+  }
+  @keyframes driftC{
+    0%{ transform:translate(0,0) scale(1); }
+    100%{ transform:translate(5%, -6%) scale(1.1); }
+  }
+
+  .grid-overlay{
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 42px 42px;
+    pointer-events:none;
+    z-index:-1;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+  }
+
+  #hero-canvas{
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    display:block;
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 5vw;
+    background: rgba(10,12,18,0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom:1px solid var(--line-soft);
+    transition: border-color .3s ease;
+  }
+  .logo{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:0.02em;
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo .dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 10px var(--cyan);
+  }
+  nav ul{
+    display:flex; gap:34px; list-style:none;
+    font-family:var(--font-mono); font-size:12.5px;
+    letter-spacing:0.03em; color:var(--muted);
+  }
+  nav ul li a{ position:relative; padding:4px 0; transition:color .25s ease; }
+  nav ul li a::after{
+    content:''; position:absolute; left:0; bottom:-2px; width:0; height:1px;
+    background:var(--cyan); transition:width .25s ease;
+  }
+  nav ul li a:hover{ color:var(--text); }
+  nav ul li a:hover::after{ width:100%; }
+  .nav-links{ display:none; }
+  @media(min-width:860px){ .nav-links{ display:flex; } }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding: 120px 5vw 80px;
+    overflow:hidden;
+    isolation:isolate;
+  }
+  .hero-inner{ position:relative; z-index:2; max-width:980px; }
+  .eyebrow{
+    font-family:var(--font-mono); font-size:12.5px; letter-spacing:0.14em;
+    color:var(--cyan); text-transform:uppercase; margin-bottom:22px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:''; width:26px; height:1px; background:var(--cyan);
+  }
+  h1.hero-name{
+    font-family:var(--font-display); font-weight:700;
+    font-size: clamp(38px, 7vw, 84px);
+    line-height:1.02;
+    letter-spacing:-0.01em;
+    background: linear-gradient(180deg, #ffffff 0%, #c6ccd6 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero-role{
+    font-family:var(--font-display); font-weight:500;
+    font-size: clamp(17px, 2.4vw, 26px);
+    color: var(--muted);
+    margin-top:14px;
+  }
+  .hero-role span{ color:var(--orange); }
+  .hero-desc{
+    max-width:600px; color:var(--muted); font-size:15.5px;
+    margin-top:22px;
+  }
+  .hero-cta{
+    display:flex; gap:16px; margin-top:38px; flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--font-mono); font-size:13px; letter-spacing:0.02em;
+    padding:13px 26px; border-radius:3px;
+    border:1px solid var(--line);
+    transition: all .25s ease;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary{
+    background:var(--cyan); color:#06120e; border-color:var(--cyan); font-weight:600;
+  }
+  .btn-primary:hover{ box-shadow:0 0 24px rgba(95,240,201,0.45); transform:translateY(-2px); }
+  .btn-ghost{ color:var(--text); }
+  .btn-ghost:hover{ border-color:var(--muted); background:rgba(255,255,255,0.03); transform:translateY(-2px); }
+
+  .hero-stats{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    gap:0; margin-top:70px; max-width:760px;
+    border-top:1px solid var(--line-soft);
+  }
+  .stat{ padding:20px 20px 0 0; border-right:1px solid var(--line-soft); }
+  .stat:last-child{ border-right:none; }
+  .stat b{
+    display:block; font-family:var(--font-display); font-size:clamp(20px,3vw,30px);
+    font-weight:700; color:var(--text);
+  }
+  .stat span{
+    font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.05em;
+    color:var(--muted-2); text-transform:uppercase;
+  }
+  @media(max-width:640px){
+    .hero-stats{ grid-template-columns:repeat(2,1fr); }
+    .stat{ padding:16px 16px 16px 0; margin-bottom:10px; }
+  }
+
+  .scroll-cue{
+    position:absolute; bottom:34px; left:5vw; z-index:2;
+    font-family:var(--font-mono); font-size:11px; color:var(--muted-2);
+    display:flex; align-items:center; gap:10px;
+  }
+  .scroll-cue .line{ width:1px; height:34px; background:linear-gradient(var(--cyan), transparent); animation:scrollpulse 2s ease-in-out infinite; }
+  @keyframes scrollpulse{ 0%,100%{opacity:.3;} 50%{opacity:1;} }
+
+  /* ---------- SECTION FRAME ---------- */
+  section{ position:relative; z-index:1; padding: 120px 5vw; max-width:1180px; margin:0 auto; }
+  .section-head{ margin-bottom:56px; }
+  .section-tag{
+    font-family:var(--font-mono); font-size:12.5px; color:var(--muted-2);
+    letter-spacing:0.03em; margin-bottom:14px;
+  }
+  .section-tag b{ color:var(--orange); }
+  h2.section-title{
+    font-family:var(--font-display); font-weight:600;
+    font-size:clamp(28px,4vw,42px); letter-spacing:-0.01em;
+  }
+
+  .reveal{ opacity:0; transform:translateY(28px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.visible{ opacity:1; transform:translateY(0); }
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{ display:grid; grid-template-columns: 1.3fr 1fr; gap:60px; align-items:start; }
+  @media(max-width:800px){ .about-grid{ grid-template-columns:1fr; } }
+  .about-text p{ color:var(--muted); font-size:16px; margin-bottom:18px; max-width:620px; }
+  .about-text strong{ color:var(--text); font-weight:600; }
+  .about-panel{
+    background:rgba(23,27,36,0.7); border:1px solid var(--line); border-radius:6px; padding:26px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .about-panel .row{ display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line-soft); font-size:13.5px; }
+  .about-panel .row:last-child{ border-bottom:none; }
+  .about-panel .row span:first-child{ color:var(--muted-2); font-family:var(--font-mono); font-size:11.5px; letter-spacing:0.03em; }
+  .about-panel .row span:last-child{ color:var(--text); text-align:right; }
+
+  /* ---------- TIMELINE ---------- */
+  .timeline{ position:relative; padding-left:36px; }
+  .timeline::before{
+    content:''; position:absolute; left:5px; top:6px; bottom:6px; width:1px;
+    background: linear-gradient(var(--cyan), var(--line) 90%);
+  }
+  .tl-item{ position:relative; padding-bottom:52px; }
+  .tl-item:last-child{ padding-bottom:0; }
+  .tl-item::before{
+    content:''; position:absolute; left:-36px; top:6px; width:11px; height:11px; border-radius:50%;
+    background:var(--bg); border:2px solid var(--cyan); box-shadow:0 0 0 4px var(--bg);
+  }
+  .tl-head{ display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
+  .tl-role{ font-family:var(--font-display); font-weight:600; font-size:20px; }
+  .tl-company{ color:var(--orange); font-family:var(--font-mono); font-size:13px; margin-left:2px; }
+  .tl-date{ font-family:var(--font-mono); font-size:12px; color:var(--muted-2); white-space:nowrap; }
+  .tl-item ul{ list-style:none; margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+  .tl-item ul li{ position:relative; padding-left:18px; color:var(--muted); font-size:14.5px; }
+  .tl-item ul li::before{ content:'▹'; position:absolute; left:0; color:var(--cyan); font-size:12px; top:2px; }
+
+  /* ---------- SKILLS (node graph) ---------- */
+  .skill-groups{ display:flex; flex-direction:column; gap:26px; }
+  .skill-row{ display:grid; grid-template-columns:190px 1fr; gap:24px; align-items:center; padding:18px 0; border-bottom:1px solid var(--line-soft); }
+  @media(max-width:700px){ .skill-row{ grid-template-columns:1fr; gap:12px; } }
+  .skill-cat{ font-family:var(--font-mono); font-size:12px; letter-spacing:0.04em; color:var(--muted-2); text-transform:uppercase; }
+  .chips{ display:flex; flex-wrap:wrap; gap:10px; }
+  .chip{
+    font-family:var(--font-mono); font-size:12.5px; color:var(--text);
+    background:rgba(23,27,36,0.82); border:1px solid var(--line); border-radius:20px;
+    padding:8px 14px 8px 10px; display:flex; align-items:center; gap:8px;
+    transition: border-color .25s ease, transform .25s ease, box-shadow .25s ease;
+  }
+  .chip .node-dot{ width:6px; height:6px; border-radius:50%; background:var(--cyan); flex:none; }
+  .chip:nth-child(3n+2) .node-dot{ background:var(--orange); }
+  .chip:nth-child(3n) .node-dot{ background:var(--magenta); }
+  .chip:hover{ border-color:var(--muted-2); transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,0.35); }
+
+  /* ---------- CARDS (tools + projects) ---------- */
+  .card-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(270px,1fr)); gap:18px; }
+  .card{
+    background:rgba(23,27,36,0.78); border:1px solid var(--line); border-radius:8px;
+    padding:24px; position:relative; overflow:hidden;
+    transition: transform .3s ease, border-color .3s ease, background .3s ease;
+  }
+  .card::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, var(--cyan), var(--orange), var(--magenta));
+    transform:scaleX(0); transform-origin:left; transition:transform .4s ease;
+  }
+  .card:hover{ transform:translateY(-4px); border-color:var(--muted-2); background:var(--bg-panel-2); }
+  .card:hover::before{ transform:scaleX(1); }
+  .card h3{ font-family:var(--font-display); font-weight:600; font-size:16.5px; margin-bottom:10px; }
+  .card p{ color:var(--muted); font-size:13.8px; }
+  .card .tag{
+    display:inline-block; margin-top:14px; font-family:var(--font-mono); font-size:10.5px;
+    color:var(--cyan); letter-spacing:0.03em; border:1px solid rgba(95,240,201,0.3);
+    padding:4px 9px; border-radius:20px;
+  }
+
+  .proj-index{ font-family:var(--font-mono); font-size:11px; color:var(--muted-2); margin-bottom:10px; }
+
+  /* ---------- EDUCATION ---------- */
+  .edu-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media(max-width:700px){ .edu-grid{ grid-template-columns:1fr; } }
+  .edu-card{
+    background:rgba(23,27,36,0.78); border:1px solid var(--line); border-radius:8px; padding:26px;
+  }
+  .edu-card .yr{ font-family:var(--font-mono); font-size:11.5px; color:var(--orange); margin-bottom:10px; }
+  .edu-card h3{ font-family:var(--font-display); font-size:18px; font-weight:600; margin-bottom:6px; }
+  .edu-card p{ color:var(--muted); font-size:13.5px; }
+
+  /* ---------- CONTACT / FOOTER ---------- */
+  footer{
+    position:relative; z-index:1; padding:100px 5vw 50px; text-align:center;
+    border-top:1px solid var(--line-soft); margin-top:40px;
+  }
+  footer h2{
+    font-family:var(--font-display); font-weight:700; font-size:clamp(30px,5vw,54px);
+    margin-bottom:20px;
+  }
+  footer p.sub{ color:var(--muted); max-width:480px; margin:0 auto 34px; font-size:15px; }
+  .contact-row{ display:flex; justify-content:center; gap:16px; flex-wrap:wrap; margin-bottom:60px; }
+  .social-grid{
+    display:flex; justify-content:center; gap:14px; flex-wrap:wrap; font-family:var(--font-mono); font-size:12.5px;
+  }
+  .social-grid a{
+    padding:10px 18px; border:1px solid var(--line); border-radius:20px; color:var(--muted);
+    transition: all .25s ease;
+  }
+  .social-grid a:hover{ color:var(--text); border-color:var(--cyan); box-shadow:0 0 16px rgba(95,240,201,0.2); }
+  .foot-note{ margin-top:60px; color:var(--muted-2); font-family:var(--font-mono); font-size:11px; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
+  }
+
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--cyan); outline-offset:3px; }
+</style>
+</head>
+<body>
+
+<div class="bg-blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="blob blob-4"></div>
+</div>
+<div class="grid-overlay"></div>
+
+<header>
+  <div class="logo"><span class="dot"></span>M.ABDALLA</div>
+  <div class="nav-links">
+    <nav>
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-inner">
+    <div class="eyebrow">8+ years · real‑time 3D · shaders &amp; vfx</div>
+    <h1 class="hero-name">Mohamed Mahmoud<br>Abdalla</h1>
+    <div class="hero-role">Unity Developer &amp; <span>Technical Artist</span></div>
+    <p class="hero-desc">I build real-time 3D games, interactive simulations, and VR/AR environments — specializing in shader development, VFX, and squeezing extra frames out of engines without losing a pixel of quality.</p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary">View Projects</a>
+      <a href="#contact" class="btn btn-ghost">Get In Touch</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>8+</b><span>Years Experience</span></div>
+      <div class="stat"><b>100K+</b><span>Installs Shipped</span></div>
+      <div class="stat"><b>100+</b><span>Interactive Experiments</span></div>
+      <div class="stat"><b>20K+</b><span>YouTube Views</span></div>
+    </div>
+  </div>
+  <div class="scroll-cue"><div class="line"></div>SCROLL</div>
+</section>
+
+<section id="about">
+  <div class="section-head reveal">
+    <div class="section-tag">/* <b>01</b> · about */</div>
+    <h2 class="section-title">Professional Summary</h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>Unity Developer &amp; Technical Artist with <strong>8+ years of experience</strong> building real-time 3D games, interactive simulations, and VR/AR environments. I specialize in <strong>shader development, VFX, and performance optimization</strong> — including converting a non-playable mobile game into a smooth 60&nbsp;FPS experience without sacrificing quality.</p>
+      <p>I've shipped titles with <strong>100k+ installs</strong>, built <strong>100+ interactive scientific experiments</strong>, and share optimization knowledge with a YouTube audience of <strong>20k+ views</strong>. Equally comfortable writing C# gameplay systems, sculpting in ZBrush, or building internal tools that keep a whole team moving faster.</p>
+    </div>
+    <div class="about-panel reveal">
+      <div class="row"><span>ROLE</span><span>Unity Dev &amp; Technical Artist</span></div>
+      <div class="row"><span>FOCUS</span><span>Shaders · VFX · Optimization</span></div>
+      <div class="row"><span>ENGINES</span><span>Unity 3D · C# · C++</span></div>
+      <div class="row"><span>CURRENT</span><span>RAR-IT — Technical Artist</span></div>
+      <div class="row"><span>LOCATION</span><span>Egypt</span></div>
+      <div class="row"><span>EMAIL</span><span>Mohamedmongy198@yahoo.com</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="section-head reveal">
+    <div class="section-tag">/* <b>02</b> · experience */</div>
+    <h2 class="section-title">Where I've Worked</h2>
+  </div>
+  <div class="timeline">
+
+    <div class="tl-item reveal">
+      <div class="tl-head">
+        <div><span class="tl-role">Unity Technical Artist</span><span class="tl-company">@ RAR-IT</span></div>
+        <div class="tl-date">2026 — Present</div>
+      </div>
+      <ul>
+        <li>Create advanced shaders and VFX systems for real-time game projects.</li>
+        <li>Optimize game performance across platforms, ensuring smooth runtime experiences.</li>
+        <li>Established the team's full technical pipeline — performance guidelines, naming conventions, folder structure standards, and technical documentation.</li>
+      </ul>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-head">
+        <div><span class="tl-role">Unity Technical Artist</span><span class="tl-company">@ Ekson (Elmotahida)</span></div>
+        <div class="tl-date">Early 2024 — Early 2026</div>
+      </div>
+      <ul>
+        <li>Created advanced shaders using Shader Graph and custom HLSL for VR environments.</li>
+        <li>Designed and optimized 3D models, rigs, and animations — including procedural tree-growth sequences.</li>
+        <li>Built a Render Room tool (pending Unity Asset Store) that streamlines in-editor icon rendering for 3D assets.</li>
+        <li>Established file-organization systems and pipelines improving communication between developers and artists.</li>
+      </ul>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-head">
+        <div><span class="tl-role">Unity Developer &amp; 3D Artist</span><span class="tl-company">@ Thaka International Company</span></div>
+        <div class="tl-date">2022 — 2024</div>
+      </div>
+      <ul>
+        <li>Shipped Unity robot simulations for EV3 and Spike robots on a platform that surpassed 100k downloads.</li>
+        <li>Built 100+ interactive scientific experiments across Earth Science, Math, Chemistry, Physics, Biology, and Virtual Tours.</li>
+        <li>Implemented a block-based, Scratch-like programming system controlling robot movements and actions.</li>
+        <li>Enhanced UI/UX transitions and optimized simulation performance for seamless user experiences.</li>
+      </ul>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-head">
+        <div><span class="tl-role">Freelance Unity Developer &amp; 3D Artist</span></div>
+        <div class="tl-date">2017 — 2021</div>
+      </div>
+      <ul>
+        <li>Delivered custom scripts, shaders, and animations across diverse client projects via freelance platforms and Discord.</li>
+        <li>Achieved 60 FPS on mobile for a previously unplayable game using advanced optimization algorithms — zero quality loss.</li>
+        <li>Games published on itch.io collectively exceeded 50k downloads.</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-head reveal">
+    <div class="section-tag">/* <b>03</b> · skills */</div>
+    <h2 class="section-title">Toolset</h2>
+  </div>
+  <div class="skill-groups reveal">
+
+    <div class="skill-row">
+      <div class="skill-cat">Game Engines</div>
+      <div class="chips">
+        <div class="chip"><span class="node-dot"></span>Unity 3D</div>
+        <div class="chip"><span class="node-dot"></span>C#</div>
+        <div class="chip"><span class="node-dot"></span>C++</div>
+      </div>
+    </div>
+
+    <div class="skill-row">
+      <div class="skill-cat">3D &amp; Art</div>
+      <div class="chips">
+        <div class="chip"><span class="node-dot"></span>Blender</div>
+        <div class="chip"><span class="node-dot"></span>ZBrush</div>
+        <div class="chip"><span class="node-dot"></span>Substance Painter</div>
+        <div class="chip"><span class="node-dot"></span>Photoshop</div>
+      </div>
+    </div>
+
+    <div class="skill-row">
+      <div class="skill-cat">Shaders / VFX</div>
+      <div class="chips">
+        <div class="chip"><span class="node-dot"></span>Shader Graph</div>
+        <div class="chip"><span class="node-dot"></span>VFX Graph</div>
+        <div class="chip"><span class="node-dot"></span>HLSL</div>
+      </div>
+    </div>
+
+    <div class="skill-row">
+      <div class="skill-cat">Tools &amp; Pipeline</div>
+      <div class="chips">
+        <div class="chip"><span class="node-dot"></span>Custom Tools</div>
+        <div class="chip"><span class="node-dot"></span>Optimization</div>
+        <div class="chip"><span class="node-dot"></span>.NET</div>
+        <div class="chip"><span class="node-dot"></span>GitHub</div>
+      </div>
+    </div>
+
+    <div class="skill-row">
+      <div class="skill-cat">Multimedia</div>
+      <div class="chips">
+        <div class="chip"><span class="node-dot"></span>Audacity</div>
+        <div class="chip"><span class="node-dot"></span>VSDC Editor</div>
+        <div class="chip"><span class="node-dot"></span>Selenium</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="tools">
+  <div class="section-head reveal">
+    <div class="section-tag">/* <b>04</b> · internal tools · c# · winforms · .net */</div>
+    <h2 class="section-title">Tools I Built for the Team</h2>
+  </div>
+  <div class="card-grid reveal">
+    <div class="card">
+      <h3>Auto Clicker &amp; WebGL Tester</h3>
+      <p>Windows automation tool that simulates user input to stress-test WebGL games, reducing manual QA time for the development team.</p>
+      <span class="tag">C# · WinForms · .NET</span>
+    </div>
+    <div class="card">
+      <h3>Smart Auto-Backup Tool</h3>
+      <p>One-click backup utility that auto-detects the active project type — Unity, Blender, Maya, 3ds Max, Substance Painter — from a selected folder and packages only the relevant files. No manual configuration needed.</p>
+      <span class="tag">C# · WinForms · .NET</span>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-head reveal">
+    <div class="section-tag">/* <b>05</b> · selected projects */</div>
+    <h2 class="section-title">Things I've Shipped</h2>
+  </div>
+  <div class="card-grid reveal">
+
+    <div class="card"><div class="proj-index">01</div><h3>Robot Simulation</h3><p>Full robot-behavior simulation with score systems and 3D assets. Part of a 100k+ download platform.</p></div>
+    <div class="card"><div class="proj-index">02</div><h3>Render Room Tool</h3><p>In-editor Unity tool for rendering 3D asset icons — pending release on the Unity Asset Store.</p></div>
+    <div class="card"><div class="proj-index">03</div><h3>Performance Optimization</h3><p>YouTube tutorial series on advanced mobile optimization techniques, 20k+ channel views.</p></div>
+    <div class="card"><div class="proj-index">04</div><h3>Take Your Flag</h3><p>Full solo dev — modeling, rigging, animation, and coding, start to finish.</p></div>
+    <div class="card"><div class="proj-index">05</div><h3>Fart Racing</h3><p>Created all 3D characters, trick animations, and environment models. Published on Google Play.</p></div>
+    <div class="card"><div class="proj-index">06</div><h3>Sciver VFX Project</h3><p>Created the majority of VFX and shaders for this experimental project.</p></div>
+    <div class="card"><div class="proj-index">07</div><h3>Pyraseek</h3><p>5-day game jam — led gameplay behavior and systems design.</p></div>
+    <div class="card"><div class="proj-index">08</div><h3>Magnet Escape</h3><p>Game jam project, later improved and polished post-jam.</p></div>
+    <div class="card"><div class="proj-index">09</div><h3>Magic Cage</h3><p>Complete game built solo in 4 days for a game jam.</p></div>
+    <div class="card"><div class="proj-index">10</div><h3>Cyber Attack</h3><p>Password-guessing puzzle game created as a college project.</p></div>
+    <div class="card"><div class="proj-index">11</div><h3>Vlad vs Diana</h3><p>Kindergarten-targeted game featuring children's favourite characters.</p></div>
+
+  </div>
+</section>
+
+<section id="education">
+  <div class="section-head reveal">
+    <div class="section-tag">/* <b>06</b> · education */</div>
+    <h2 class="section-title">Education</h2>
+  </div>
+  <div class="edu-grid reveal">
+    <div class="edu-card">
+      <div class="yr">2022 — 2024</div>
+      <h3>Postgraduate Diploma, Computer Science</h3>
+      <p>Cairo University</p>
+    </div>
+    <div class="edu-card">
+      <div class="yr">Graduated</div>
+      <h3>Licence Degree (LLB)</h3>
+      <p>Faculty of Law</p>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="section-tag reveal" style="display:flex;justify-content:center;">/* 07 · contact */</div>
+  <h2 class="reveal">Let's build something real-time.</h2>
+  <p class="sub reveal">Open to Unity development and technical art roles — shaders, VFX, and performance work especially welcome.</p>
+  <div class="contact-row reveal">
+    <a href="mailto:Mohamedmongy198@yahoo.com" class="btn btn-primary">Mohamedmongy198@yahoo.com</a>
+    <a href="tel:+201159508823" class="btn btn-ghost">+20 115 950 8823</a>
+  </div>
+  <div class="social-grid reveal">
+    <a href="https://www.linkedin.com/in/mohamed-mongy-289905202/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://mohamed-mongy.itch.io/" target="_blank" rel="noopener">itch.io</a>
+    <a href="https://www.artstation.com/momongy4" target="_blank" rel="noopener">ArtStation</a>
+    <a href="https://www.youtube.com/@mohamedmongy-j9q/videos" target="_blank" rel="noopener">YouTube — Shaders/VFX</a>
+    <a href="https://www.youtube.com/channel/UCtRYeeDZZbWVE9S2cktVeDw/videos" target="_blank" rel="noopener">YouTube — Games/Pkg</a>
+  </div>
+  <div class="foot-note">© 2026 Mohamed Mahmoud Abdalla — built with HTML &amp; CSS, no engine required.</div>
+</footer>
+
+<script>
+  // ---------- Scroll reveal ----------
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+
+  // ---------- Header border on scroll ----------
+  const header = document.querySelector('header');
+  window.addEventListener('scroll', () => {
+    header.style.borderBottomColor = window.scrollY > 40 ? 'rgba(95,240,201,0.25)' : 'var(--line-soft)';
+  });
+
+  // ---------- Hero canvas: shader-graph style node field ----------
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, nodes = [];
+  const COLORS = ['#5ff0c9', '#ff8a4c', '#ff5fa5'];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resize(){
+    const heroRect = canvas.parentElement.getBoundingClientRect();
+    W = canvas.width = heroRect.width;
+    H = canvas.height = heroRect.height;
+  }
+
+  function initNodes(){
+    const count = Math.max(24, Math.min(60, Math.floor(W / 34)));
+    nodes = Array.from({length: count}, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.18,
+      vy: (Math.random() - 0.5) * 0.18,
+      r: Math.random() * 1.6 + 1,
+      c: COLORS[Math.floor(Math.random() * COLORS.length)]
+    }));
+  }
+
+  let mouse = { x: -9999, y: -9999 };
+  canvas.parentElement.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - rect.left;
+    mouse.y = e.clientY - rect.top;
+  });
+  canvas.parentElement.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+
+  const LINK_DIST = 150;
+
+  function tick(){
+    ctx.clearRect(0, 0, W, H);
+    for(const n of nodes){
+      n.x += n.vx; n.y += n.vy;
+      if(n.x < 0 || n.x > W) n.vx *= -1;
+      if(n.y < 0 || n.y > H) n.vy *= -1;
+
+      const dx = n.x - mouse.x, dy = n.y - mouse.y;
+      const distM = Math.sqrt(dx*dx + dy*dy);
+      if(distM < 130){
+        const f = (130 - distM) / 130 * 0.6;
+        n.x += (dx / (distM || 1)) * f;
+        n.y += (dy / (distM || 1)) * f;
+      }
+    }
+
+    for(let i = 0; i < nodes.length; i++){
+      for(let j = i + 1; j < nodes.length; j++){
+        const a = nodes[i], b = nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if(dist < LINK_DIST){
+          ctx.strokeStyle = `rgba(140,150,165,${(1 - dist / LINK_DIST) * 0.16})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    for(const n of nodes){
+      ctx.beginPath();
+      ctx.fillStyle = n.c;
+      ctx.globalAlpha = 0.85;
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+  }
+
+  resize();
+  initNodes();
+
+  let heroVisible = true;
+  let rafId = null;
+  function loop(){
+    tick();
+    if(heroVisible && !reduceMotion){ rafId = requestAnimationFrame(loop); }
+    else { rafId = null; }
+  }
+  loop();
+
+  const heroObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      heroVisible = e.isIntersecting;
+      if(heroVisible && rafId === null && !reduceMotion){ loop(); }
+    });
+  }, { threshold: 0 });
+  heroObserver.observe(canvas.parentElement);
+
+  window.addEventListener('resize', () => { resize(); initNodes(); });
+</script>
+
+</body>
+</html>
